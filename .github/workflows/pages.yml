@@ -20,14 +20,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Ensure index.html exists
+      - name: Sync app from source
         env:
           APP_URL: https://aka.doubaocdn.com/s/ApjYhvZpGH
         run: |
           set -e
-          if [ ! -s index.html ]; then
-            curl -fsSL "$APP_URL" -o index.html
+          if curl -fsSL --retry 2 --max-time 60 "$APP_URL" -o /tmp/app.html; then
+            if [ "$(wc -c < /tmp/app.html)" -gt 100000 ]; then
+              mv /tmp/app.html index.html
+            fi
           fi
+          test -s index.html
           test "$(wc -c < index.html)" -gt 100000
           echo "index.html bytes: $(wc -c < index.html)"
 
