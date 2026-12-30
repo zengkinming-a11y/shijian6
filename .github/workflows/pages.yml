@@ -1,70 +1,13 @@
-name: Deploy static site to Pages
+name: Deploy static site to Pages (manual only)
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: true
+  contents: read
 
 jobs:
-  build:
+  note:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Sync app from source
-        env:
-          APP_URL: https://aka.doubaocdn.com/s/ApjYhvZpGH
-        run: |
-          set -e
-          if curl -fsSL --retry 2 --max-time 60 "$APP_URL" -o /tmp/app.html; then
-            if [ "$(wc -c < /tmp/app.html)" -gt 100000 ]; then
-              mv /tmp/app.html index.html
-            fi
-          fi
-          test -s index.html
-          test "$(wc -c < index.html)" -gt 100000
-          echo "index.html bytes: $(wc -c < index.html)"
-
-      - name: Snapshot app back into the repository
-        run: |
-          git add index.html
-          if ! git diff --cached --quiet; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -m "chore: snapshot app into repository"
-            git push origin HEAD:main || true
-          fi
-
-      - name: Prepare site
-        run: |
-          mkdir -p _site
-          cp index.html _site/index.html
-          cp README.md _site/README.md 2>/dev/null || true
-          touch _site/.nojekyll
-
-      - uses: actions/configure-pages@v5
-        with:
-          enablement: true
-
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: _site
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+      - run: echo "正式站在 https://zengkinming-a11y.github.io/ ，本倉庫暫不用。"
